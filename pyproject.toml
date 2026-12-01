@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77,<83", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gold-silver-backtester"
+version = "0.1.0"
+description = "Reproducible, cost-aware research backtests for gold and silver minute bars"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "MonkeyDMalik"}]
+dependencies = ["numpy>=1.26,<3", "pandas>=2.2,<4", "tzdata>=2024.1"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "build>=1.2,<2"]
+
+[project.scripts]
+gold-silver-backtester = "gold_silver_backtester.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gold_silver_backtester = ["risk_contract.json", "demo_data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

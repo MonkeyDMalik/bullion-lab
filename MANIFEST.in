@@ -1,0 +1,4 @@
+include LICENSE README.md README.de.md CONTRIBUTING.md
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include docs *.md
