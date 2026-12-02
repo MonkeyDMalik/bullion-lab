@@ -1,0 +1,96 @@
+{
+  "version": "1.0.0",
+  "status": "illustrative_research_assumptions_not_broker_quotes",
+  "account_currency": "USD",
+  "initial_equity_usd": 100000,
+  "risk_fraction": 0.0025,
+  "max_entries_per_day": 3,
+  "max_losses_per_day": 2,
+  "daily_loss_fraction": 0.005,
+  "daily_timezone": "Europe/Berlin",
+  "daily_reset": "00:00 local; equity includes overnight liquidation MTM; breached gate latched until next date",
+  "max_positions": 1,
+  "max_notional_to_equity": 1.0,
+  "quantity_unit": "synthetic troy ounces; fractional; no broker lot claim",
+  "session": {
+    "berlin_08_18": {
+      "entry_start": "08:00",
+      "entry_end_exclusive": "18:00",
+      "flatten": "first executable bid open at or after 18:00 local"
+    },
+    "all_available": {
+      "entry": "all observed executable bars",
+      "overnight": true
+    }
+  },
+  "pilot_max_holding_minutes": 240,
+  "max_holding_exit": "first executable open at or after entry plus holding limit; log delayed exit",
+  "price_basis": "bid OHLC; ask = bid + fixed scenario spread; not observed ask",
+  "trigger_basis": "both directions stop and target levels are bid-reference strategy levels, not broker short ask-stop orders",
+  "same_bar_stop_target": "stop_first",
+  "gap_stop": "long min(stop,bid_open), short max(stop,bid_open); adverse slippage and spread thereafter",
+  "target_fill": "bid target, no beneficial gap improvement; then adverse spread/slippage",
+  "entry_fill": {
+    "long": "bid_open + spread + slippage",
+    "short": "bid_open - slippage"
+  },
+  "exit_fill": {
+    "long": "bid_reference - slippage",
+    "short": "bid_reference + spread + slippage"
+  },
+  "commission_basis": "abs(quantity * actual_fill_price) * commission_bps_per_side / 10000",
+  "funding": {
+    "time_utc": "22:00",
+    "basis": "entry notional",
+    "day_count": 365,
+    "wednesday_multiplier": 3,
+    "other_days_multiplier": 1,
+    "both_directions": "debit",
+    "accrue_over_quote_gaps": true,
+    "sizing_reserve_daily_units": 3,
+    "charge_if": "entry_timestamp < rollover_timestamp <= exit_timestamp"
+  },
+  "sizing": "q = min(equity*risk_fraction / per_unit_all_in_stop_loss, equity*max_notional_to_equity / entry_fill); stop loss includes actual entry/assumed stop exit, commissions on both fills, 3 daily funding units for all_available; reserve zero funding for berlin_08_18",
+  "loss_counter": "net closed trade pnl < 0 incl fees/funding; count on local exit date",
+  "daily_loss_gate": "at each quote liquidation equity <= start_of_local_day_equity*(1-daily_loss_fraction); latch blocks new entries, no fabricated stop guarantee",
+  "gap_risk": "realized loss may exceed planned 0.25%; never clip",
+  "nonpositive_equity": "disable entries",
+  "scenarios": {
+    "baseline": {
+      "XAUUSD": {
+        "spread_usd_per_oz": 0.3,
+        "slippage_usd_per_oz_per_side": 0.05
+      },
+      "XAGUSD": {
+        "spread_usd_per_oz": 0.02,
+        "slippage_usd_per_oz_per_side": 0.005
+      },
+      "commission_bps_per_side": 0.5,
+      "annual_funding_rate": 0.1
+    },
+    "stressed": {
+      "XAUUSD": {
+        "spread_usd_per_oz": 0.6,
+        "slippage_usd_per_oz_per_side": 0.1
+      },
+      "XAGUSD": {
+        "spread_usd_per_oz": 0.04,
+        "slippage_usd_per_oz_per_side": 0.01
+      },
+      "commission_bps_per_side": 1.0,
+      "annual_funding_rate": 0.2
+    },
+    "severe": {
+      "XAUUSD": {
+        "spread_usd_per_oz": 0.8999999999999999,
+        "slippage_usd_per_oz_per_side": 0.15000000000000002
+      },
+      "XAGUSD": {
+        "spread_usd_per_oz": 0.06,
+        "slippage_usd_per_oz_per_side": 0.015
+      },
+      "commission_bps_per_side": 1.5,
+      "annual_funding_rate": 0.30000000000000004
+    }
+  }
+}
